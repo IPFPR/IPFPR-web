@@ -742,9 +742,14 @@
             filtrarMesas();
         }
 
+        // Pasa a minúsculas y quita las tildes ("Álgebra" -> "algebra")
+        function normalizarTexto(texto) {
+            return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+        }
+
         // BÚSQUEDA PRECISA (Evalúa sólo el texto real de Materia y Profesor)
         function filtrarMesas() {
-            const query = document.getElementById('input-busqueda').value.toLowerCase().trim();
+            const query = normalizarTexto(document.getElementById('input-busqueda').value);
             const tarjetas = document.querySelectorAll('.tabla-card');
 
             tarjetas.forEach(tarjeta => {
@@ -754,8 +759,8 @@
                 let coincidencias = 0;
 
                 filas.forEach(fila => {
-                    const textoMateria = fila.querySelector('.col-materia')?.textContent.toLowerCase().trim() || '';
-                    const textoProfesor = fila.querySelector('.col-profesor')?.textContent.toLowerCase().trim() || '';
+                    const textoMateria = normalizarTexto(fila.querySelector('.col-materia')?.textContent || '');
+                    const textoProfesor = normalizarTexto(fila.querySelector('.col-profesor')?.textContent || '');
 
                     if (query === '') {
                         fila.style.display = '';
